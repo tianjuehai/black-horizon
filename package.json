@@ -1,0 +1,19 @@
+{
+  "name": "black-horizon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:single": "vite build --config vite.single.config.js"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "vite": "^7.1.7"
+  },
+  "devDependencies": {
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

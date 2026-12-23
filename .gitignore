@@ -1,0 +1,24 @@
+# Dependencies and local build output
+node_modules/
+dist/
+.vite/
+coverage/
+*.log
+
+# Machine-specific configuration and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.pfx
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Optional asset baking
+__pycache__/
+*.py[cod]
+.venv/

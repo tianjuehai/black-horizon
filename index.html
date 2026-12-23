@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0c0e" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+    <title>BLACK HORIZON // 黑色地平线</title>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="hud" class="hidden">
+      <div class="hud-topline">
+        <div class="mission-chip">
+          <span class="eyebrow">OPERATION NIGHTFALL</span><strong id="mission-text">雨港工业区</strong>
+        </div>
+        <div class="status-chip">
+          <span id="wave-label">WAVE 01</span><span class="divider"></span
+          ><span id="score-label">000000</span>
+        </div>
+      </div>
+      <div id="objective" class="objective">
+        <span class="objective-mark"></span><span>清除能源装置周围的机械单位</span>
+      </div>
+      <div class="hud-bottomline">
+        <div class="vitals">
+          <div class="vital-row">
+            <span class="label">VITAL</span>
+            <div class="bar"><i id="health-fill"></i></div>
+            <b id="health-value">100</b>
+          </div>
+          <div class="vital-row shield">
+            <span class="label">SHIELD</span>
+            <div class="bar"><i id="shield-fill"></i></div>
+            <b id="shield-value">100</b>
+          </div>
+        </div>
+        <div class="weapon-readout">
+          <span class="weapon-name">ARC-9 / RESONANCE</span
+          ><span class="weapon-state" id="weapon-state">READY</span>
+        </div>
+        <div class="energy-readout">
+          <span class="energy-label">ENERGY</span><strong id="energy-value">060</strong
+          ><span class="energy-unit">CELLS</span>
+        </div>
+      </div>
+      <div id="hit-marker" class="hit-marker"><span></span><span></span><span></span><span></span></div>
+      <div id="bearing"></div>
+      <div id="damage-vignette" class="damage-vignette"></div>
+      <div id="crosshair" class="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div id="fps-monitor" class="fps-monitor">60 FPS</div>
+    </div>
+
+    <section id="start-screen" class="screen">
+      <div class="topstrip">
+        <div class="insignia">
+          <svg viewBox="0 0 52 34" fill="currentColor">
+            <path d="M0 32 18 1h8L8 32zm13 0L30 3l20 29H38L29 18l-3 5 5 9z" /></svg
+          >HORIZON <i></i> 殖民地防卫署
+        </div>
+        <div class="quick">
+          <button title="音频" id="mute" aria-label="声音">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8M18 5q7 7 0 14" />
+            </svg></button
+          ><button title="全屏" id="full" aria-label="全屏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="start-content">
+        <div class="operation"><i></i> 单人行动 <span>/</span> OPERATION 07</div>
+        <h1>BLACK<br /><em>HORIZON</em></h1>
+        <div class="cn">黑色地平线 <i></i></div>
+        <button id="start-button" class="primary-button"><span>开始行动</span><b>››</b></button>
+        <div class="aux">
+          <button id="preview">
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM10 9l5 3-5 3z" /></svg>爆炸预览</button
+          ><i></i
+          ><button id="options">
+            <svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4M8 5h4v4H8zm5 10h4v4h-4z" /></svg>设置
+          </button>
+        </div>
+      </div>
+      <div class="start-footer">
+        <span><i></i> 07 区 &nbsp; / &nbsp; 雨港工业区</span><span>BLACK HORIZON &nbsp; / &nbsp; 1.0</span>
+      </div>
+    </section>
+    <div id="viewer" class="hidden">
+      <span>核心过载 &nbsp; / &nbsp; <b id="stage"></b></span
+      ><input type="range" min="0" max="12" step="0.01" id="timeline" aria-label="爆炸时间" /><button
+        id="freeze"
+      >
+        定格</button
+      ><button id="replay">重放</button><button id="leave">返回</button>
+    </div>
+    <section id="pause-screen" class="screen overlay-screen hidden">
+      <div class="pause-card">
+        <div class="brand-kicker">BLACK HORIZON &nbsp; / &nbsp; 07</div>
+        <h2>作战暂停</h2>
+        <p id="pause-copy">
+          WASD 移动　Shift 奔跑　Space 跳跃　Ctrl / C 下蹲<br />左键 发射　右键 聚焦　R 充能　Esc 暂停
+        </p>
+        <button id="resume-button" class="primary-button"><span>恢复行动</span><b>→</b></button>
+        <div class="settings-grid">
+          <label
+            >画质<select id="quality-select">
+              <option value="low">低</option>
+              <option value="medium">中</option>
+              <option value="high" selected>高</option>
+              <option value="ultra">极致</option>
+            </select></label
+          >
+          <label>音效<input id="sfx-volume" type="range" min="0" max="1" step="0.01" value="0.72" /></label>
+          <label
+            >镜头震动<input id="shake-toggle" type="range" min="0" max="1" step="0.01" value="0.58"
+          /></label>
+          <label>环境音<input id="amb" type="range" min="0" max="1" step="0.01" value="0.46" /></label
+          ><label>动态模糊<input id="blur" type="checkbox" checked /></label
+          ><label>性能监视器<input id="fps-toggle" type="checkbox" /></label>
+        </div>
+        <div class="aux"><button id="retry">重新部署</button><button id="back">返回主菜单</button></div>
+      </div>
+    </section>
+
+    <section id="gameover-screen" class="screen overlay-screen hidden">
+      <div class="pause-card defeat-card">
+        <div class="brand-kicker">SIGNAL LOST / BLACK HORIZON</div>
+        <h2>战区失守</h2>
+        <p id="gameover-copy">能源装置进入临界状态。</p>
+        <button id="restart-button" class="primary-button"><span>重新部署</span><b>↻</b></button>
+        <div class="aux"><button id="exit">返回主菜单</button></div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast"></div>
+    <script type="module" src="/src/main.js"></script>
+  <script type="text/plain" id="third-party-notices">
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+</script>
+  </body>
+</html>
